@@ -1374,22 +1374,37 @@ body::before {
 .mm-trend.is-down { color: #c3c9d6; }
 .mm-ago { color: #c3c9d6; }
 
-/* team comps: a blurred field on the triangle */
-.cf { display: grid; gap: 0.5rem; width: 100%; }
-.cf-stage { position: relative; width: 100%; }
-.cf-canvas, .cf-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cf-canvas { filter: saturate(1.1); }
-.cf-dot { fill: #ffffffd9; stroke: #0b1018; stroke-width: 1; cursor: pointer; }
-.cf-dot:hover, .cf-dot:focus-visible { fill: #fff; stroke: var(--cyan); stroke-width: 2; outline: none; }
-.cf-dot.is-picked { fill: var(--cyan); stroke: #fff; stroke-width: 2; }
-.cf-center { fill: none; stroke: #ffffff55; stroke-width: 1; }
-.cf-avg { fill: none; stroke: #fff; stroke-width: 2.5; }
-.cf-recent { fill: var(--accent); stroke: #0b1018; stroke-width: 1.5; }
-.cf-drift { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 3; }
-.cf-arrowhead { fill: var(--accent); }
-.cf-key { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4rem; color: var(--dim); font: 500 0.72rem var(--mono); }
-.cf-ramp { width: 5rem; height: 0.55rem; background: linear-gradient(90deg, var(--chart-loss), var(--chart-none), var(--chart-win)); }
-.cf-key-sep, .cf-key-avg { margin-left: 0.8rem; }
+/* team comps: a disc per mix on the light / medium / heavy triangle, then the average team as bars */
+.cf { --cf-surface: var(--bg2); display: grid; gap: 0.7rem; width: 100%; }
+.cf-svg { width: 100%; height: auto; }
+.cf-frame { fill: #ffffff04; stroke: var(--chart-axis); stroke-width: 1; stroke-linejoin: round; }
+.cf-grid { stroke: var(--chart-grid); stroke-width: 1; }
+.cf-empty { fill: var(--chart-axis); }
+.cf-corner { fill: var(--fg2); font: 600 12px var(--mono); }
+.cf-swatch.is-light, .cf-seg.is-light { fill: var(--chart-light); background: var(--chart-light); }
+.cf-swatch.is-medium, .cf-seg.is-medium { fill: var(--chart-medium); background: var(--chart-medium); }
+.cf-swatch.is-heavy, .cf-seg.is-heavy { fill: var(--chart-heavy); background: var(--chart-heavy); }
+.cf-mix { cursor: pointer; outline: none; }
+.cf-hit { fill: transparent; }
+.cf-disc { fill: var(--chart-none); stroke: var(--cf-surface); stroke-width: 2; }
+.cf-mix.is-thin .cf-disc { fill: var(--cf-surface); stroke: var(--faint); stroke-width: 1.5; }
+.cf-mix:hover .cf-disc, .cf-mix:focus-visible .cf-disc { stroke: var(--fg); stroke-width: 2; }
+.cf-pick { fill: none; stroke: var(--cyan); stroke-width: 2.5; }
+.cf-n { fill: #0b1018; font: 700 12px var(--mono); pointer-events: none; }
+.cf-n.on-dark { fill: #fff; }
+.cf-avg { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.3rem 0.6rem; }
+.cf-avg-label { color: var(--dim); font: 500 0.72rem var(--mono); white-space: nowrap; }
+.cf-bar { display: flex; gap: 2px; height: 1.15rem; }
+.cf-seg { display: flex; flex: 1 1 0; align-items: center; justify-content: center; gap: 0.35rem; min-width: 0; overflow: hidden; border-radius: 2px; color: #0b1018; font: 700 0.72rem var(--mono); white-space: nowrap; }
+.cf-seg b { font-weight: 700; }
+.cf-seg i { font-style: normal; font-weight: 600; font-size: 0.66rem; }
+.cf-seg:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+.cf-key { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.35rem 1.1rem; color: var(--dim); font: 500 0.72rem var(--mono); }
+.cf-key-item { display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+.cf-ramp { display: inline-flex; gap: 1px; }
+.cf-ramp i { width: 0.8rem; height: 0.6rem; }
+.cf-key-disc { display: inline-block; box-sizing: border-box; border-radius: 50%; background: var(--chart-none); }
+.cf-key-disc.is-thin { border: 1.5px solid var(--faint); background: none; }
 /* the scoreboard in a match: damage + spotting, blocked, a bar against the match's best */
 .rp-score { display: grid; grid-template-columns: auto auto auto; align-items: baseline; justify-content: end; gap: 0 0.5rem; min-width: 8rem; color: var(--dim); font: 500 0.72rem var(--mono); text-align: right; }
 .rp-score b { color: var(--fg); font: 700 0.95rem var(--cond); }

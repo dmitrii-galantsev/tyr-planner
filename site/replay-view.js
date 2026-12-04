@@ -242,7 +242,7 @@ function compsCard({ state, render, table, overall, vehicles }, a) {
   const left = el('div', 'rp-comps-chart');
   left.append(toggle, tri);
   box.append(left, t);
-  return card('Team comps', `${teams.length} ${side === 'mine' ? 'of your' : 'enemy'} teams · colour: your win rate`, box);
+  return card('Team comps', `${teams.length} ${side === 'mine' ? 'of your' : 'enemy'} teams · size: how often · colour: your win rate ${side === 'mine' ? 'with' : 'against'}`, box);
 }
 
 function tanksCard({ vehicles, table, cols, drill, tankArt }, a) {
