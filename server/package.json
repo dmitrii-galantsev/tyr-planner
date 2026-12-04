@@ -1,0 +1,10 @@
+{
+  "name": "popi-tyr-embed",
+  "private": true,
+  "type": "module",
+  "description": "Link previews (Discord/OG cards) for Popi Tyr shared builds, stats and matches",
+  "main": "embed.mjs",
+  "scripts": { "start": "node embed.mjs" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "@napi-rs/canvas": "1.1.1" }
+}

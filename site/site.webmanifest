@@ -1,0 +1,14 @@
+{
+  "name": "Popi Tyr · Tyr builds and replay stats",
+  "short_name": "Popi Tyr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#131820",
+  "theme_color": "#131820",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "favicon.svg", "type": "image/svg+xml", "sizes": "any" }
+  ]
+}

@@ -1,0 +1,19 @@
+# /etc/systemd/system/tyr-planner-notify@.service on popi: reports a failed unit. tyr-planner-sync.service
+# starts it through OnFailure=tyr-planner-notify@%n.service, so the instance (%i) is the failed unit's name.
+# scripts/notify.sh POSTs the unit name and its last 30 journal lines to NOTIFY_URL, set in the optional
+# /etc/tyr-planner/notify.env, for example
+#   NOTIFY_URL=https://discord.com/api/webhooks/<id>/<token>
+#   NOTIFY_URL=https://ntfy.sh/<a-long-random-topic>
+# Without the file or NOTIFY_URL it logs that and does nothing. To test:
+#   sudo systemctl start tyr-planner-notify@tyr-planner-sync.service.service
+[Unit]
+Description=Report that %i failed
+
+[Service]
+Type=oneshot
+User=popi
+# reading another unit's journal
+SupplementaryGroups=systemd-journal
+EnvironmentFile=-/etc/tyr-planner/notify.env
+ExecStart=/home/popi/tyr-planner/scripts/notify.sh %i
+TimeoutStartSec=1min
