@@ -1,8 +1,7 @@
-// Team comps on the light / medium / heavy triangle: one disc per mix that came up (how many light, medium and
-// heavy tanks a team had). Area is how many teams ran it; colour is your win rate with it, on the same scale as
-// the table (red below 50%, grey at 50%, blue above), pulled toward grey while the sample is small; a mix with
-// fewer than MIN decided matches is a hollow ring with no colour at all. The commonest mixes carry their count.
-// Under it, the average team as a bar of the three classes, for all the matches shown and for the latest 20.
+// Team comps as a grid: lights across, heavies up, mediums the rest. Each mix that came up is a square sized by
+// how many teams ran it and coloured by your win rate with it (the table's scale), pulled toward grey while the
+// sample is small; under MIN decided matches it is an outline with no colour. Under it, the average team as a
+// bar of the three classes, for all the matches shown and for the latest 20.
 import { el } from './dom.js';
 import { hover, pct, rateColor } from './charts.js';
 
@@ -22,14 +21,15 @@ const f1 = (v) => v.toFixed(1);
  * opts: { size (tanks per team), title (aria label), onPick?(key), picked? }
  */
 export function compField(teams, { size = 8, title = 'Team compositions', onPick, picked } = {}) {
-  const W = 420, padX = 30, padTop = 34, padBottom = 40, side = W - 2 * padX, hgt = (side * Math.sqrt(3)) / 2;
-  const H = Math.round(padTop + hgt + padBottom);
-  const BL = [padX, padTop + hgt], BR = [padX + side, padTop + hgt], TOP = [W / 2, padTop];
-  const at = (l, m, h) => [(l * BL[0] + m * BR[0] + h * TOP[0]) / size, (l * BL[1] + m * BR[1] + h * TOP[1]) / size];
-  const cell = side / size; // distance between neighbouring mixes
+  // a grid: lights across, heavies up, mediums the rest (so the cells form a staircase)
+  // rows stop one above the most heavies seen: the top of the staircase is mostly empty
+  const topH = Math.min(size, Math.max(3, ...teams.map((t) => t.h + 1)));
+  const W = 420, left = 40, bottom = 40, top = 6, right = 6;
+  const cell = (W - left - right) / (size + 1), H = Math.round(top + cell * (topH + 1) + bottom);
+  const X = (l) => left + l * cell, Y = (h) => top + (topH - h) * cell;
 
   const counts = new Map();
-  for (const t of teams) {
+  for (const t of teams.filter((t) => t.h <= topH)) {
     const k = `${t.l}-${t.m}-${t.h}`;
     const c = counts.get(k) ?? { key: k, l: t.l, m: t.m, h: t.h, n: 0, wins: 0, decided: 0, recent: 0 };
     c.n++;
@@ -38,54 +38,47 @@ export function compField(teams, { size = 8, title = 'Team compositions', onPick
     counts.set(k, c);
   }
   const max = Math.max(1, ...[...counts.values()].map((c) => c.n));
-  const maxR = cell * 0.45, minR = 4.5;
-  const radius = (n) => Math.max(minR, maxR * Math.sqrt(n / max));
+  const inner = (n) => (cell - 4) * Math.max(0.42, Math.sqrt(n / max)); // square side: area follows the count
 
   const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart-svg cf-svg', role: 'group', 'aria-label': title });
-  s.append(svg('polygon', { points: [BL, BR, TOP].map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' '), class: 'cf-frame' }));
-  for (let k = 2; k < size; k += 2) {
-    for (const [a, b] of [[at(k, size - k, 0), at(k, 0, size - k)], [at(0, k, size - k), at(size - k, k, 0)], [at(size - k, 0, k), at(0, size - k, k)]]) {
-      s.append(svg('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: 'cf-grid' }));
-    }
+  // axes: light across, heavy up, each with its class swatch
+  for (let i = 0; i <= size; i++) {
+    const tx = svg('text', { x: X(i) + cell / 2, y: Y(0) + cell + 14, class: 'cf-tick', 'text-anchor': 'middle' }); tx.textContent = String(i); s.append(tx);
+    if (i <= topH) { const ty = svg('text', { x: left - 8, y: Y(i) + cell / 2 + 4, class: 'cf-tick', 'text-anchor': 'end' }); ty.textContent = String(i); s.append(ty); }
   }
-  // corners: a block in the class colour (as in the table's glyphs) beside a label in a text colour
-  const corner = (x, y, cls, str, anchor) => {
-    const t = svg('text', { x, y, class: 'cf-corner', 'text-anchor': anchor });
-    t.textContent = str;
-    s.append(t);
-    const w = str.length * 7.3, left = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
-    s.append(svg('rect', { x: left - 11, y: y - 10, width: 6, height: 11, rx: 1, class: `cf-swatch is-${cls}` }));
+  const axis = (x, y, cls, str, rotate) => {
+    const g = svg('g', rotate ? { transform: `rotate(-90 ${x} ${y})` } : {});
+    g.append(svg('rect', { x: x - 2, y: y - 9, width: 6, height: 10, rx: 1, class: `cf-swatch is-${cls}` }));
+    const t = svg('text', { x: x + 9, y, class: 'cf-axis' }); t.textContent = str; g.append(t);
+    s.append(g);
   };
-  corner(BL[0] + 3, BL[1] + 28, 'light', `${size} light`, 'start');
-  corner(BR[0] - 8, BR[1] + 28, 'medium', `${size} medium`, 'end');
-  corner(TOP[0] + 6, TOP[1] - 16, 'heavy', `${size} heavy`, 'middle');
+  axis(X(0) + 2, H - 4, 'light', 'light →');
+  axis(12, Y(0) + cell - 2, 'heavy', 'heavy →', true);
 
-  // every possible mix: a speck where it never came up, a disc where it did (big ones first, so small ones stay on top)
+  // every possible mix gets a cell; mixes that came up get a square sized by count, coloured by win rate
   const marks = [];
-  for (let h = 0; h <= size; h++) for (let m = 0; m <= size - h; m++) {
-    const l = size - h - m;
-    const [x, y] = at(l, m, h);
+  for (let h = 0; h <= topH; h++) for (let l = 0; l <= size - h; l++) {
+    const m = size - l - h;
+    s.append(svg('rect', { x: X(l) + 1, y: Y(h) + 1, width: cell - 2, height: cell - 2, rx: 2, class: 'cf-cell' }));
     const c = counts.get(`${l}-${m}-${h}`);
-    if (!c) { s.append(svg('circle', { cx: x, cy: y, r: 1.4, class: 'cf-empty' })); continue; }
-    marks.push({ ...c, x, y, r: radius(c.n) });
+    if (c) marks.push(c);
   }
-  marks.sort((a, b) => b.n - a.n);
+  // the diagonal edge is "no mediums"; the corner at 0,0 is all mediums
+  const mt = svg('text', { x: X(0) + 4, y: Y(0) + cell - 5, class: 'cf-hint' }); mt.textContent = `${size}M`; s.append(mt);
   for (const p of marks) {
     const rate = p.decided ? p.wins / p.decided : null;
     const sure = p.decided >= MIN;
     const shrunk = sure ? (p.wins + PRIOR) / (p.decided + 2 * PRIOR) : null;
+    const cx = X(p.l) + cell / 2, cy = Y(p.h) + cell / 2, side = inner(p.n);
     const g = svg('g', { class: `cf-mix${sure ? '' : ' is-thin'}${picked === p.key ? ' is-picked' : ''}`, tabindex: 0, role: 'button', 'aria-pressed': String(picked === p.key) });
-    g.append(svg('circle', { cx: p.x, cy: p.y, r: Math.max(p.r + 3, cell * 0.36), class: 'cf-hit' }));
-    if (picked === p.key) g.append(svg('circle', { cx: p.x, cy: p.y, r: p.r + 4, class: 'cf-pick' }));
-    const disc = svg('circle', { cx: p.x, cy: p.y, r: sure ? p.r : p.r - 0.75, class: 'cf-disc' });
-    if (sure) disc.style.fill = rateColor(shrunk);
-    g.append(disc);
-    if (sure && p.r >= 11) {
-      // the fill is light at both ends of the scale and dark in the middle: pick the ink that reads on it
-      const t = svg('text', { x: p.x, y: p.y + 4, class: `cf-n${Math.abs(shrunk - 0.5) < 0.12 ? ' on-dark' : ''}`, 'text-anchor': 'middle' });
-      t.textContent = String(p.n);
-      g.append(t);
-    }
+    g.append(svg('rect', { x: X(p.l), y: Y(p.h), width: cell, height: cell, class: 'cf-hit' }));
+    if (picked === p.key) g.append(svg('rect', { x: X(p.l) + 1, y: Y(p.h) + 1, width: cell - 2, height: cell - 2, rx: 3, class: 'cf-pick' }));
+    const sq = svg('rect', { x: cx - side / 2, y: cy - side / 2, width: side, height: side, rx: 2, class: 'cf-disc' });
+    if (sure) sq.style.fill = rateColor(shrunk);
+    g.append(sq);
+    const t = svg('text', { x: cx, y: cy + 4, class: `cf-n${!sure || Math.abs(shrunk - 0.5) < 0.12 ? ' on-dark' : ''}`, 'text-anchor': 'middle' });
+    t.textContent = String(p.n);
+    g.append(t);
     const lines = [
       [`${p.l} light · ${p.m} medium · ${p.h} heavy`],
       [String(p.n), `team${p.n > 1 ? 's' : ''}${p.recent ? ` · ${p.recent} in the latest 20` : ''}`],
@@ -134,7 +127,7 @@ export function compField(teams, { size = 8, title = 'Team compositions', onPick
   key.append(
     item(el('span', null, 'Won 10%'), ramp, el('span', null, '90%')),
     item(disc('is-thin', 11), el('span', null, `<${MIN} matches`)),
-    item(disc('', 7), el('span', null, '1'), disc('', 20), el('span', null, `${max} teams`)),
+    item(el('span', null, 'number: teams · rest: medium')),
   );
 
   const wrap = el('div', 'cf');

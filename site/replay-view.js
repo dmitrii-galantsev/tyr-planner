@@ -260,10 +260,10 @@ function tanksCard({ vehicles, table, cols, drill, tankArt }, a) {
 // A tile per class, then solo and in a party: win rate, share of matches, record. A click filters by it.
 function classesCard({ state, drill }, a) {
   const classes = el('div', 'rp-classes');
-  const tile = (t, kind, filter, id) => {
+  const tile = (t, kind, filter, id, label = t.label) => {
     const b = button(null, null, drill(filter, id), `rp-class is-${kind}${state.filters[filter] === id ? ' is-on' : ''}`);
     b.append(
-      el('span', 'rp-class-name', t.label),
+      el('span', 'rp-class-name', label),
       tinted(el('b', null, pct(t.rate)), rateColor(t.rate, { text: true })),
       meter('span', 'rp-class-share', a.all.n ? t.n / a.all.n : 0),
       el('small', null, `${t.n} · ${t.wins}–${t.losses}`),
@@ -271,8 +271,8 @@ function classesCard({ state, drill }, a) {
     classes.append(b);
   };
   for (const t of a.byClass) tile(t, t.id, 'cls', t.id);
-  tile({ ...a.solo, label: 'Solo WR' }, 'plain', 'party', 'solo');
-  tile({ ...a.party, label: 'Party WR' }, 'plain', 'party', 'party');
+  tile(a.solo, 'plain', 'party', 'solo', 'Solo WR');
+  tile(a.party, 'plain', 'party', 'party', 'Party WR');
   return card('Classes and parties', null, classes);
 }
 

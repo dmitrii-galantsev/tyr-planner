@@ -1377,10 +1377,10 @@ body::before {
 /* team comps: a disc per mix on the light / medium / heavy triangle, then the average team as bars */
 .cf { --cf-surface: var(--bg2); display: grid; gap: 0.7rem; width: 100%; }
 .cf-svg { width: 100%; height: auto; }
-.cf-frame { fill: #ffffff04; stroke: var(--chart-axis); stroke-width: 1; stroke-linejoin: round; }
-.cf-grid { stroke: var(--chart-grid); stroke-width: 1; }
-.cf-empty { fill: var(--chart-axis); }
-.cf-corner { fill: var(--fg2); font: 600 12px var(--mono); }
+.cf-cell { fill: #ffffff06; }
+.cf-tick { fill: var(--dim); font: 500 11px var(--mono); }
+.cf-axis { fill: var(--fg2); font: 600 12px var(--mono); }
+.cf-hint { fill: var(--faint); font: 500 9px var(--mono); }
 .cf-swatch.is-light, .cf-seg.is-light { fill: var(--chart-light); background: var(--chart-light); }
 .cf-swatch.is-medium, .cf-seg.is-medium { fill: var(--chart-medium); background: var(--chart-medium); }
 .cf-swatch.is-heavy, .cf-seg.is-heavy { fill: var(--chart-heavy); background: var(--chart-heavy); }
@@ -1403,7 +1403,7 @@ body::before {
 .cf-key-item { display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
 .cf-ramp { display: inline-flex; gap: 1px; }
 .cf-ramp i { width: 0.8rem; height: 0.6rem; }
-.cf-key-disc { display: inline-block; box-sizing: border-box; border-radius: 50%; background: var(--chart-none); }
+.cf-key-disc { display: inline-block; box-sizing: border-box; border-radius: 2px; background: var(--chart-none); }
 .cf-key-disc.is-thin { border: 1.5px solid var(--faint); background: none; }
 /* the scoreboard in a match: damage + spotting, blocked, a bar against the match's best */
 .rp-score { display: grid; grid-template-columns: auto auto auto; align-items: baseline; justify-content: end; gap: 0 0.5rem; min-width: 8rem; color: var(--dim); font: 500 0.72rem var(--mono); text-align: right; }
