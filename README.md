@@ -14,3 +14,4 @@ npm run serve   # http://127.0.0.1:8781/
 Needs Node 20.11+. Code: MIT ([LICENSE](LICENSE)). Third-party data, art and fonts: [NOTICE.md](NOTICE.md).
 
 <!-- stack demo layer 1 -->
+<!-- stack demo layer 2 -->
