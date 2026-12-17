@@ -748,11 +748,12 @@ body::before {
 .hero .title-input:hover { border-bottom-color: var(--line2); }
 .hero .title-input:focus { border-bottom-color: var(--cyan); outline: 0; color: var(--fg); }
 
-/* tank picker: label column + seven equal columns, so names line up in every row */
+/* tank picker: label column + one equal column per tank of the largest class (--cols, set by renderVehicles),
+   so names line up in every row and no class wraps */
 .vehicles {
   grid-area: picker;
   display: grid;
-  grid-template-columns: 4.4rem repeat(7, minmax(0, 1fr));
+  grid-template-columns: 4.4rem repeat(var(--cols, 7), minmax(0, 1fr));
   align-content: stretch;
   align-items: stretch;
   gap: 0.3rem;

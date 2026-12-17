@@ -2,9 +2,9 @@ import { getDefaultSelection } from './vendor/tyrhq-engine.js';
 import { BitWriter, BitReader, writerToB64, fromB64 } from './pack.js';
 
 // These lists are append-only: links store positions in them.
-export const VEHICLES = 'blink brawler bush canopener deadeye drone healer ram ranger recall seeker sentinel slow sonar stealth vanguard vtol wall terrapin'.split(' ');
-const AMMO = 'abilityresource gargantuan highaccuracy highexplosive leech mobility momentum silenced spotting standard unstable'.split(' ');
-const COMPONENTS = 'adaptivehardening agitator bulkheads camoweb cascadegate catalyticreservoir coreamp corebooster coreinjector densifier driftsparker duplicator energyexpander energyvent extendedgearing fabricator frictioncapacitor hotchamber hullbellows kineticabsorber microplating modulesurger momentumimparter overflowshunt phasemodule powerconverter propagationdrive quickslot reactivemodules redirectorgear relentlessadapter repairmechanism senseoverdrive sensitivesights shellcharger shellstabilizer shiftcloak sidescrapegear signatureobscurer stablerangefinder synchronizer vulnbreaker weaknessanalyzer'.split(' ');
+export const VEHICLES = 'blink brawler bush canopener deadeye drone healer ram ranger recall seeker sentinel slow sonar stealth vanguard vtol wall terrapin burn'.split(' ');
+const AMMO = 'abilityresource gargantuan highaccuracy highexplosive leech mobility momentum silenced spotting standard unstable impact technical'.split(' ');
+const COMPONENTS = 'adaptivehardening agitator bulkheads camoweb cascadegate catalyticreservoir coreamp corebooster coreinjector densifier driftsparker duplicator energyexpander energyvent extendedgearing fabricator frictioncapacitor hotchamber hullbellows kineticabsorber microplating modulesurger momentumimparter overflowshunt phasemodule powerconverter propagationdrive quickslot reactivemodules redirectorgear relentlessadapter repairmechanism senseoverdrive sensitivesights shellcharger shellstabilizer shiftcloak sidescrapegear signatureobscurer stablerangefinder synchronizer vulnbreaker weaknessanalyzer muzzledamp'.split(' ');
 
 function base64url(bytes) {
   let text = '';

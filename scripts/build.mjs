@@ -40,6 +40,7 @@ const meta = {
     changelist: bundle.metadata?.sourceChangelist ?? null,
     generatedAt: bundle.metadata?.generatedAt ?? null,
     clientStockChangelist: bundle.metadata?.clientStockChangelist ?? null,
+    clientItemsChangelist: bundle.metadata?.clientItemsChangelist ?? null,
     patches: bundle.metadata?.patches ?? [],
     patchSource: bundle.metadata?.patchSource ?? null,
     patchStatus: (bundle.metadata?.patchStatus ?? []).map((p) => ({ name: p.name, state: p.state, late: p.late })),

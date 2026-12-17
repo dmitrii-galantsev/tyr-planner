@@ -87,7 +87,7 @@ export function diffBundles(a, b, { kind = null, at = new Date().toISOString(), 
         const scale = def.scale ?? 1;
         return { stat: k, label: def.label ?? humanize(k), ...(def.unit ? { unit: def.unit } : {}), from: round(old.stats[k] * scale), to: round(v.stats[k] * scale) };
       }),
-      ...fieldChanges(old, v, ['name', 'ability.name', 'ability.description']),
+      ...fieldChanges(old, v, ['name', 'ability.name', 'ability.description', 'isWorkInProgress']),
     ] : [],
   }));
   const components = compare('component', a.components, b.components, (c, old) => ({
@@ -103,6 +103,12 @@ export function diffBundles(a, b, { kind = null, at = new Date().toISOString(), 
     const [ma, mb] = [byId(la), byId(lb)];
     for (const [id, x] of mb) if (!ma.has(id)) added.push({ type, id, name: x.name });
     for (const [id, x] of ma) if (!mb.has(id)) removed.push({ type, id, name: x.name });
+  }
+
+  // a new tank's talents come with it: list the tank, not each of its talents
+  const newTanks = new Set(added.filter((x) => x.type === 'tank').map((x) => x.id));
+  for (let i = added.length - 1; i >= 0; i--) {
+    if (added[i].type === 'talent' && newTanks.has(added[i].id.replace(/-talent\d+$/, ''))) added.splice(i, 1);
   }
 
   const out = { kind, fromCL: a.metadata?.sourceChangelist ?? null, toCL: b.metadata?.sourceChangelist ?? null, at };

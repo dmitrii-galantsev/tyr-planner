@@ -24,6 +24,8 @@ const KEY_OPS = { '+': 'add', '=': 'add', ArrowUp: 'add', '-': 'remove', _: 'rem
 
 const idx = createPlannerCatalog(BUNDLE);
 const HAS_ICON = new Set(TALENT_ICONS);
+// tanks with no garage backdrop in site/images/backdrops (scripts/backdrop/ needs game screenshots of them)
+const NO_BACKDROP = new Set(['terrapin', 'burn']);
 const APP_BASE = new URL('./', import.meta.url).href;
 const IMG_BASE = new URL('./images/', import.meta.url).href;
 
@@ -183,6 +185,7 @@ function renderBuild() {
 function renderVehicles() {
   const host = $('#vehicles');
   if (!host.childElementCount) {
+    host.style.setProperty('--cols', Math.max(...['light', 'medium', 'heavy'].map((cls) => VEHICLES.filter((v) => v.classId === cls).length)));
     for (const cls of ['light', 'medium', 'heavy']) {
       const group = el('div', 'group ' + cls);
       const list = VEHICLES.filter((v) => v.classId === cls);
@@ -218,7 +221,7 @@ function renderVehicles() {
     select.addEventListener('change', () => loadTank(idx.vehicleById.get(select.value)));
   }
   select.value = state.sel.vehicleId;
-  document.documentElement.style.setProperty('--tank-bg', state.sel.vehicleId === 'terrapin' ? 'none' : `url("./images/backdrops/${state.sel.vehicleId}.webp")`);
+  document.documentElement.style.setProperty('--tank-bg', NO_BACKDROP.has(state.sel.vehicleId) ? 'none' : `url("./images/backdrops/${state.sel.vehicleId}.webp")`);
   const v = vehicle();
   const hero = $('.hero');
   hero.className = 'hero ' + (v?.classId ?? '');
@@ -1613,6 +1616,7 @@ function renderFooter() {
   const patched = gameData.patches?.length ? ` + ${gameData.patches.join(', ')} from patch notes` : '';
   const credits = [`Game data: Stoke Games GameData, CL ${gameData.changelist} (${gameData.generatedAt?.slice(0, 10)})${patched}`];
   if (gameData.clientStockChangelist) credits.push(`Stock stats: Tyr client CL ${gameData.clientStockChangelist}`);
+  if (gameData.clientItemsChangelist) credits.push(`items GameData lacks: Tyr client CL ${gameData.clientItemsChangelist}`);
   if (builds) credits.push(`imported builds from tyrhq.com${builds.fetchedAt ? ` (${builds.fetchedAt})` : ''}`);
   credits.push('stat engine from Tyr HQ (MIT)', 'unofficial, not endorsed by Stoke Games');
   const lic = el('a', null, 'GameData license');
@@ -1650,6 +1654,7 @@ function renderChanges(changes) {
         else if (c.stat === 'ability.description') line(`${t.name}: ability now reads ${quote(c.to)}`, `Before: ${quote(c.from)}`);
         else if (c.stat === 'ability.name') line(`${t.name}: ability renamed ${c.from} → ${c.to}`);
         else if (c.stat === 'name') line(`${c.from} renamed to ${c.to}`);
+        else if (c.stat === 'isWorkInProgress') line(`${t.name}: ${c.to ? 'now an Alpha Program tank' : 'out of the Alpha Program'}`);
       }
     }
     for (const [list, who] of [[diff.components, (x) => x.name], [diff.talents, (x) => (x.tank ? `${x.tank} talent ${x.name}` : x.name)]]) {

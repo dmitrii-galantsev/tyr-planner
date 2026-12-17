@@ -14,7 +14,7 @@ const PACKED = 2; // the first 6 bits of a packed code: shows as "C", never "-"
 const PACKED_M3 = 3; // match links since Dec 4 2026: "D"
 
 // Append-only lists: links store positions in them. Text not in a list is written out instead.
-const MAPS = ['Divide', 'Fields', 'Wind Valley', 'Ravine', 'Scorch', 'Core'];
+const MAPS = ['Divide', 'Fields', 'Wind Valley', 'Ravine', 'Scorch', 'Core', 'Expanse'];
 const MODES = ['Standard'];
 const OUTCOMES = [null, 'win', 'loss', 'ahead', 'behind'];
 const ENDS = ['eliminated', 'captured', 'time'];

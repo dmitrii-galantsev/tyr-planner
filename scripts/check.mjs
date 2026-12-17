@@ -127,6 +127,45 @@ if (patchHolds('12/3/26 balance patch')) {
   console.log('December 3 overlay ok: Phantom and Atlas gun arcs, Seeker and Tempest ability cost, Shell Break energy');
 }
 
+if (patchHolds('12/17/26 Ignite update')) {
+  const terrapin = index.vehicleById.get('terrapin');
+  assert.equal(terrapin.stats.Mass, 85000);
+  assert.equal(terrapin.weightKg, 85000);
+  assert.equal(terrapin.stats.AbilityDuration, 15);
+  assert.equal(index.vehicleById.get('vanguard').isWorkInProgress, false);
+  // Pyre (the client's Burn): CL 43444 stock stats, and the tree as the running client holds it
+  const pyre = index.vehicleById.get('burn');
+  assert.deepEqual([pyre.name, pyre.slug, pyre.classId, pyre.isWorkInProgress], ['Pyre', 'pyre', 'medium', true]);
+  const stockPyre = getDefaultSelection(index, 'burn');
+  const stats = computeBuild(index, stockPyre).stats;
+  assert.deepEqual([stats.MaxHealth, stats.ShellDamage, stats.ShellPenetration, stats.ReloadTime, stats.GunMaxDepression, stats.CamoPercentage], [1300, 320, 60, 11, -10, 20]);
+  const nodes = getPlannerTalentsForVehicle(index, 'burn');
+  assert.equal(nodes.length, 20);
+  const node = (n) => nodes.find(({ talent }) => talent.id === `burn-talent${n}`);
+  assert.deepEqual(node('008').prerequisiteIds, ['burn-talent004']);
+  assert.deepEqual(node('010').prerequisiteIds, ['burn-talent006']);
+  assert.equal(node('004').maxPoints, 3); // Secondary Shells: five values in the table, three ranks in the tree
+  assert.equal(node('009'), undefined); // a talent row the tree does not use
+  assert.deepEqual(nodes.filter((n) => n.isKeystone).map((n) => n.talent.name), ['Flashover', 'Endless Scorch']);
+  assert.equal(normalizeSelection(index, { ...stockPyre, talentPoints: { 'burn-talent004': 5 } }).talentPoints['burn-talent004'], 3);
+  // Flashover: the shot after the ability deals 12.5% more (a conditional effect)
+  const flashover = { ...stockPyre, talentPoints: { 'burn-talent026': 1 } };
+  assert.equal(computeBuild(index, flashover, { includeConditionalEffects: false }).stats.ShellDamage, 320);
+  assert.ok(Math.abs(computeBuild(index, flashover).stats.ShellDamage - 360) < 1e-6);
+  // shells: Impact (+7.5% damage) loads only as tertiary, Technical in either slot
+  assert.deepEqual(['impact', 'technical'].map((id) => index.ammoById.get(id).canLoadSecondary), [false, true]);
+  assert.deepEqual(normalizeSelection(index, { ...stockPyre, ammoIds: ['standard', 'impact', 'impact'] }).ammoIds, ['standard', 'standard', 'impact']);
+  const loaded = normalizeSelection(index, { ...stockPyre, ammoIds: ['standard', 'technical', 'impact'], previewAmmoSlot: 2,
+    componentIds: ['muzzledamp', 'hotchamber', ''], talentPoints: { 'burn-talent004': 3, 'burn-talent008': 2, 'burn-talent026': 1 } });
+  assert.ok(Math.abs(computeBuild(index, loaded, { includeConditionalEffects: false }).stats.ShellDamage - 344) < 1e-6);
+  assert.match(index.componentById.get('muzzledamp').description, /Camouflage drop from firing by 25%/);
+  assert.deepEqual(decodeShare(encodeShare(loaded, 'Pyre')), { t: 'Pyre', sel: loaded });
+  const game = await decodeGameCode(index, await encodeGameCode(index, loaded, 'Pyre'));
+  assert.deepEqual(game.warnings, []);
+  assert.deepEqual(game.selection.talentPoints, loaded.talentPoints);
+  console.log('Ignite overlay ok: Terrapin mass, Fuse out of Alpha, Pyre stats, tree and Flashover, Impact and Technical shells, Muzzle Damp');
+}
+
 if (index.talentTreeById.get('terrapin')?.version === 37081) {
   const terrapin = getDefaultSelection(index, 'terrapin');
   assert.equal(terrapin.vehicleId, 'terrapin');
@@ -238,8 +277,10 @@ if (index.talentTreeById.get('terrapin')?.version === 37081) {
   const plain = loadBundle(path.resolve(import.meta.dirname, '..'), { overlays: false });
   assert.deepEqual(plain.metadata.patchStatus, []);
   const overlay = diffBundles(plain, bundle, { at: null });
-  const applied = bundle.metadata.patchStatus.flatMap((p) => p.changes).filter((c) => c.state === 'applied' && c.key !== 'descriptionTemplate' && c.key !== 'modifiers');
-  const listed = ['tanks', 'components', 'talents'].flatMap((k) => overlay[k] ?? []).flatMap((x) => x.changes);
+  // not listed on their own: templates and effect internals, weight (the Mass stat is), art paths
+  const unlisted = new Set(['descriptionTemplate', 'modifiers', 'weightKg', 'icon']);
+  const applied = bundle.metadata.patchStatus.flatMap((p) => p.changes).filter((c) => c.state === 'applied' && !unlisted.has(c.key));
+  const listed = [...['tanks', 'components', 'talents'].flatMap((k) => overlay[k] ?? []).flatMap((x) => x.changes), ...(overlay.added ?? [])];
   assert.ok(listed.length >= applied.length, `overlay diff lists ${listed.length} changes, PATCHES applied ${applied.length}`);
   console.log(`datadiff ok: stats, talents, descriptions, added and removed items; overlays list ${listed.length} change(s)`);
 }

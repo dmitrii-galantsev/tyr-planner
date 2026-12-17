@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fillTalentDescription } from '../site/vendor/tyrhq-engine.js';
 import { addTerrapin } from './terrapin.mjs';
+import { addClientItems } from './client-items.mjs';
 
 // Balance patches the live game has but GameData doesn't yet. Each change names the value before and after:
 // while GameData still has the old value it is applied ("applied"); once GameData has the new one it is left
@@ -98,7 +99,26 @@ const PATCHES = [
       c.set('talent terrapin-talent027', bundle.talents.find((t) => t.id === 'terrapin-talent027'), 'pointValues', [6], [10]);
     },
   },
+  {
+    name: '12/17/26 Ignite update',
+    liveCL: 43444, // checked against the live client's exports and its tech trees on 12/17
+    source: 'https://store.steampowered.com/news/app/2445260/view/667259208409809493',
+    client: 43444, // the client build its added items come from (footer credit)
+    apply(bundle, c) {
+      const vehicle = (id) => bundle.vehicles.find((v) => v.id === id);
+      const terrapin = vehicle('terrapin');
+      c.set('tank terrapin', terrapin?.stats, 'Mass', 55000, 85000);
+      c.set('tank terrapin', terrapin, 'weightKg', 55000, 85000);
+      c.set('tank terrapin', terrapin?.stats, 'AbilityDuration', 20, 15); // not in the notes; the client has it
+      c.set('tank fuse', vehicle('vanguard'), 'isWorkInProgress', true, false); // out of the Alpha Program
+      c.set('tank fuse', vehicle('vanguard')?.ability, 'icon', '/Game/UI/HUD/Textures/T_UI_HUD_KillConfirm.T_UI_HUD_KillConfirm',
+        '/TyrVehicleVanguard/UI/T_UI_AbilityIcons_Glom.T_UI_AbilityIcons_Glom'); // its own art instead of a placeholder
+      // Pyre (the client's Burn), Impact and Technical shells, Muzzle Damp: the client's rows and tree
+      addClientItems(bundle, CLIENT_43444, c);
+    },
+  },
 ];
+const CLIENT_43444 = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'snapshots', 'client-43444.json'), 'utf8'));
 
 function applyPatches(bundle, changelist) {
   const status = [];
@@ -132,6 +152,9 @@ export function loadBundle(root, { runtime, overlays = true } = {}) {
   bundle.metadata.patchStatus = status;
   bundle.metadata.patches = live.map((p) => p.name);
   bundle.metadata.patchSource = live.at(-1)?.source ?? null;
+  // items GameData lacks, added from a client snapshot: credited in the footer while any is still an overlay
+  const fromClient = PATCHES.filter((p) => p.client && status.find((s) => s.name === p.name)?.changes.some((x) => x.key === 'added' && x.state === 'applied'));
+  bundle.metadata.clientItemsChangelist = fromClient.length ? Math.max(...fromClient.map((p) => p.client)) : null;
   const client = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'snapshots', 'client-39928.json'), 'utf8'));
   if (changelist < client.changelist) {
     for (const v of bundle.vehicles) {
