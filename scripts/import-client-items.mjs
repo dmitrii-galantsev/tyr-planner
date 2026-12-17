@@ -4,11 +4,13 @@
 // client holds (the server sends it at login), read from the client's memory without changing anything.
 //
 //   node scripts/import-client-items.mjs --cl 43444 --dump <exported-json-dir> --tree <tree-scan.json> \
-//     --tank Burn --ammo Impact,Technical --components MuzzleDamp > scripts/snapshots/client-43444.json
+//     --tank Burn --tree-version 40585 --ammo Impact,Technical --components MuzzleDamp > scripts/snapshots/client-43444.json
 //
 // <exported-json-dir> holds Tyr/Content/... and Tyr/Plugins/... as CUE4Parse writes them, including the tank's
 // string table (ST_Vehicle_<Tank>.json). The tree scan is a list of arrays of {tag, maxPoints, row, tier,
 // keystone, prerequisites}; the copies that agree most often win, and they must cover every node.
+// --tree-version: the tree's own version, which the game writes into loadout codes (TYR01_…) and the client's
+// data does not hold: read it from a code the game exported for that tank. Without it, the changelist is used.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -125,7 +127,7 @@ function tree(scan, name, talentKeys, version) {
 }
 
 function main(args) {
-  const usage = 'Usage: node scripts/import-client-items.mjs --cl <changelist> --dump <dir> --tree <scan.json> [--tank Name] [--ammo A,B] [--components C,D]';
+  const usage = 'Usage: node scripts/import-client-items.mjs --cl <changelist> --dump <dir> --tree <scan.json> [--tank Name] [--tree-version N] [--ammo A,B] [--components C,D]';
   const opt = {};
   for (let i = 0; i < args.length; i += 2) opt[args[i].replace(/^--/, '')] = args[i + 1];
   const changelist = Number(opt.cl);
@@ -140,7 +142,9 @@ function main(args) {
 
   for (const name of list(opt.tank)) {
     const t = tank(opt.dump, name);
-    t.tree = tree(readJson(opt.tree), name, new Set(t.talents.map((x) => x.key)), changelist);
+    const version = opt['tree-version'] ? Number(opt['tree-version']) : changelist;
+    if (!Number.isSafeInteger(version) || version <= 0) throw new Error(`bad --tree-version ${opt['tree-version']}`);
+    t.tree = tree(readJson(opt.tree), name, new Set(t.talents.map((x) => x.key)), version);
     for (const x of t.talents) for (const e of x.effects) if (e.path) effectPaths.add(e.path);
     out.tanks.push(t);
   }

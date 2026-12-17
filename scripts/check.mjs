@@ -163,7 +163,15 @@ if (patchHolds('12/17/26 Ignite update')) {
   const game = await decodeGameCode(index, await encodeGameCode(index, loaded, 'Pyre'));
   assert.deepEqual(game.warnings, []);
   assert.deepEqual(game.selection.talentPoints, loaded.talentPoints);
-  console.log('Ignite overlay ok: Terrapin mass, Fuse out of Alpha, Pyre stats, tree and Flashover, Impact and Technical shells, Muzzle Damp');
+  // a loadout the game exported on 12/17: its tree version (40585) is the one the planner writes
+  const exported = await decodeGameCode(index, 'TYR01_AQMAAHicjdC9TsMwEAfwKy0L7J0YKoGEWKwkFS1rqFCR6FRF7E56ak_yl2wHkUfgJXhWTMsQhlRnyYN9P1v_uykArKVGp2Qn3vFAjULx3HoD41S561dXVjtr0MQg3shgpKasg_U1ergZcCvrsdQOZkN1GRq5w7WMCBfJ3PddqXVrKJI1ouocilfaH14-nbKBPhAeztGyJkWx22KwrW8QftdV2hsrd7aNsxymg33_d1_fANfp5rbvK6lS_Mrj6cnfOcuKYxMsOj_Ol0WX_F8XcMmkecYOkC9gwqWP7Kz5EkZc-sTOWszZEyhOAX4ACyzjEg');
+  assert.deepEqual(exported.warnings, []);
+  assert.equal(exported.selection.vehicleId, 'burn');
+  assert.deepEqual(exported.selection.componentIds, ['kineticabsorber', 'coreamp', 'cascadegate']);
+  assert.equal(exported.selection.talentPoints['burn-talent027'], 1);
+  assert.equal(Object.values(exported.selection.talentPoints).reduce((sum, n) => sum + n, 0), 31);
+  assert.deepEqual(await decodeGameCode(index, await encodeGameCode(index, exported.selection, exported.name)), exported);
+  console.log('Ignite overlay ok: Terrapin mass, Fuse out of Alpha, Pyre stats, tree, Flashover and a game export at tree version 40585, Impact and Technical shells, Muzzle Damp');
 }
 
 if (index.talentTreeById.get('terrapin')?.version === 37081) {
