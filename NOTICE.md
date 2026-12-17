@@ -10,17 +10,14 @@ below, which keeps its own terms.
 - `site/images/vehicles/`, `abilities/`, `ammo/`, `components/`, `icons/`, `talents/`: GameData images,
   only resized and re-encoded (`scripts/assets.py`). The Terrapin vehicle images are resized from
   the November 19, 2026 Tyr client’s Terrapin base thumbnail (CL 39928). Terrapin talent icons
-  reuse GameData images with the same in-game asset path. From the December 17, 2026 client (CL 43444),
-  resized and re-encoded the same way: Pyre's vehicle images, ability icon and two keystone talent icons
-  (its other talent icons reuse GameData images with the same asset path), Fuse's ability icon, the Impact
-  and Technical shell icons, the Muzzle Damp component icon, and the Expanse map art in `site/images/maps/`.
+  reuse GameData images with the same in-game asset path.
 - `scripts/snapshots/client-39928.json`: stock tank stats and Terrapin talent rows from the
   November 19, 2026 Tyr client exports. `scripts/snapshots/client-43444.json`: Pyre's stats, talents and
   tech tree, the Impact and Technical shells, Muzzle Damp and their gameplay effects, from the
   December 17, 2026 client (CL 43444). This data is © Stoke Games.
 - `dist/data.js` (generated): GameData's `runtime.json` with stock stats from the client snapshot,
-  Terrapin reference data, the items GameData does not have yet from the CL 43444 snapshot, and
-  formatted component descriptions.
+  Terrapin reference data, the CL 43444 snapshot's items when GameData lacks them, and formatted
+  component descriptions.
 
 Used under the Stoke Games Data and Assets License, which allows build planners and similar Tyr projects
 to use and redistribute these materials with technical changes only. Its text ships with the site as

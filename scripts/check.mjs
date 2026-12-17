@@ -157,7 +157,7 @@ if (patchHolds('12/17/26 Ignite update')) {
   assert.deepEqual(normalizeSelection(index, { ...stockPyre, ammoIds: ['standard', 'impact', 'impact'] }).ammoIds, ['standard', 'standard', 'impact']);
   const loaded = normalizeSelection(index, { ...stockPyre, ammoIds: ['standard', 'technical', 'impact'], previewAmmoSlot: 2,
     componentIds: ['muzzledamp', 'hotchamber', ''], talentPoints: { 'burn-talent004': 3, 'burn-talent008': 2, 'burn-talent026': 1 } });
-  assert.ok(Math.abs(computeBuild(index, loaded, { includeConditionalEffects: false }).stats.ShellDamage - 344) < 1e-6);
+  assert.ok(Math.abs(computeBuild(index, loaded, { includeConditionalEffects: false }).stats.ShellDamage - 344) < 1e-3); // 1.075 as a float32
   assert.match(index.componentById.get('muzzledamp').description, /Camouflage drop from firing by 25%/);
   assert.deepEqual(decodeShare(encodeShare(loaded, 'Pyre')), { t: 'Pyre', sel: loaded });
   const game = await decodeGameCode(index, await encodeGameCode(index, loaded, 'Pyre'));
